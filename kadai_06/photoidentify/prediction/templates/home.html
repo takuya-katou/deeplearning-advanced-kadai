@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>画像判定アプリ</title>
+</head>
+<body>
+  <h2>画像を判定します</h2>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <img id="preview" style="display: none; max-width: 300px;" />
+    <br>
+    <button type="submit">判定</button>
+  </form>
+
+  <div id="prediction-area">
+    {% if prediction %}
+      <hr>
+      <h2>判定結果</h2>
+      <table border="1">
+        <thead>
+            <tr>
+                <th>カテゴリ</th>
+                <th>確率 (%)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for label, probability in prediction %}
+            <tr>
+                <td>{{ label }}</td>
+                <td>{{ probability }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+      </table>
+      
+      <h3>判定対象の画像:</h3>
+      <img src="data:image/png;base64,{{ img_data }}" style="max-width: 400px;">
+    {% endif %}
+  </div>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script>
+    $(function() {
+        $('#id_image').on('change', function() {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                $("#preview").attr('src', e.target.result).show();
+            }
+            reader.readAsDataURL(this.files[0]);
+
+            $("#prediction-area").empty(); 
+        });
+    });
+  </script>
+</body>
+</html>
